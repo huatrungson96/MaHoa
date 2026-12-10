@@ -217,18 +217,27 @@ function alts(w){let t=0;const s=w.toLowerCase().normalize('NFD').replace(/[\u03
  for(const i of Object.keys(D.C).sort((a,b)=>btxt(b).length-btxt(a).length)){const x=btxt(i);if(!s.startsWith(x))continue;const r=s.slice(x.length);if(!r){if(x==='y'&&!isB(i))for(const o of Object.keys(D.V).filter(isB)){const p=[i,o,t],c=cd(p);if(c!==null&&!seen.has(c)){seen.add(c);out.push({p,c})}}continue}for(const v of vks(r)){const p=[i,v,t],c=cd(p);if(c!==null&&!seen.has(c)){seen.add(c);out.push({p,c})}}}return out}
 function charAlts(w){const out=[],seen=new Set();if(!w||isB(w))return out;if(w==='y'&&!Object.keys(D.C).some(k=>!isB(k)&&bse(k)==='y'))return charAlts('i');for(const cw of Object.keys(D.C).filter(k=>!isB(k)&&bse(k)===w))for(const r of Object.keys(D.V)){if(!isB(r))continue;const p=[cw,r,0],c=cd(p);if(c!==null&&!seen.has(c)){seen.add(c);out.push({p,c})}}return out}
 const RX=/[\p{L}\p{M}]+|\d+|[^\s\p{L}\p{M}\d]/gu;let NOGRP=0;
-// quét dãy số từ trái qua phải, lấy nhóm dài nhất có trong bảng mã, không có thì tách từng số
-function dseg(x){const mk=Math.max(1,...[...Object.keys(D.C),...Object.keys(D.V)].filter(k=>!isB(k)&&/^\d+$/.test(bse(k))).map(k=>bse(k).length)),o=[];
- for(let i=0;i<x.length;){let L=Math.min(mk,x.length-i);for(;L>1;L--){const g=x.substr(i,L);if(alts(g).length||charAlts(g).length)break}o.push(x.substr(i,L));i+=L}return o}
-function parts(w){if(NOGRP&&/^\d+$/.test(w))return[...w];if(!NOGRP&&(alts(w).length||charAlts(w).length||split(w)))return[w];if(NOGRP&&(alts(w).length||charAlts(w).length||split(w))&&!/\d/.test(w))return[w];
- return(w.match(RX)||[w]).flatMap(x=>/^\d+$/.test(x)?(NOGRP?[...x]:dseg(x)):[x])}
-// như parts nhưng gộp dãy số đã nhóm thành một mục, kèm cách tách từng số để chọn trong "Chú ý"
-function ptoks(w){if(alts(w).length||charAlts(w).length||split(w))return[bt(w)];const o=[];
- for(const x of w.match(RX)||[w]){const g=/^\d+$/.test(x)?dseg(x):null;
-  if(g&&g.length>1&&g.length<x.length){const gt=g.map(bt);if(!gt.some(t=>t.bad)){const st=[...x].map(bt),gc=gt.map(t=>t.c).join(' ');
-   o.push({w:x,c:gc,bad:false,m:st.some(t=>t.bad)?null:[{p:null,c:gc,l:'nhóm '+g.join(' + ')},{p:null,c:st.map(t=>t.c).join(' '),l:'từng số '+[...x].join(' + ')}]});continue}}
-  o.push(...(g||[x]).map(bt))}return o}
-function bt(w){const al=alts(w);charAlts(w).forEach(a=>{if(!al.some(b=>b.c===a.c))al.push(a)});{const yy=a=>a.p&&(bse(a.p[0])==='y'||bse(a.p[1])==='y')?1:0;al.sort((a,b)=>yy(b)-yy(a))}const p=al.length?al[0].p:(split(w)||(w&&Object.keys(D.C).find(k=>!isB(k)&&bse(k)===w)?[Object.keys(D.C).find(k=>!isB(k)&&bse(k)===w),Object.keys(D.V).find(isB)||'',0]:null));return{w,c:cd(p),bad:!cd(p),m:al.length>1?al:null}}
+const isN=w=>/^\d+$/.test(w);
+// mã của một chữ số hoặc nhóm số CHỈ khi chính nhóm đó là một mục trong bảng (cột phụ âm hoặc cột vần)
+function dAlts(g){const out=[],seen=new Set(),add=p=>{const c=cd(p);if(c!==null&&!seen.has(c)){seen.add(c);out.push({p,c})}};
+ for(const k of Object.keys(D.C))if(!isB(k)&&bse(k)===g)for(const r of Object.keys(D.V))if(isB(r))add([k,r,0]);
+ for(const k of Object.keys(D.V))if(!isB(k)&&bse(k)===g)for(const i of Object.keys(D.C))if(isB(i))add([i,k,0]);return out}
+const encw=w=>isN(w)?dAlts(w).length>0:!!(alts(w).length||charAlts(w).length||split(w));
+// mọi cách chia dãy số thành các nhóm có trong bảng (nhóm dài trước, nên cách đầu tiên là quét từ trái qua phải lấy nhóm dài nhất)
+function dsegs(x){const n=x.length,ks=[...Object.keys(D.C),...Object.keys(D.V)].filter(k=>!isB(k)&&isN(bse(k))).map(k=>bse(k).length),mk=Math.max(1,...ks),memo={},ok=g=>g in memo?memo[g]:(memo[g]=dAlts(g).length>0),fin=Array(n+1).fill(false);fin[n]=true;
+ for(let i=n-1;i>=0;i--)for(let L=1;L<=Math.min(mk,n-i)&&!fin[i];L++)if(ok(x.substr(i,L))&&fin[i+L])fin[i]=true;
+ const res=[];(function go(i,a){if(res.length>=24)return;if(i===n){res.push(a);return}for(let L=Math.min(mk,n-i);L>=1;L--){const g=x.substr(i,L);if(ok(g)&&fin[i+L])go(i+L,[...a,g])}})(0,[]);return res}
+const dseg=x=>dsegs(x)[0]||[...x];
+function parts(w){if(NOGRP&&isN(w))return[...w];if(!NOGRP&&encw(w))return[w];if(NOGRP&&encw(w)&&!/\d/.test(w))return[w];
+ return(w.match(RX)||[w]).flatMap(x=>isN(x)?(NOGRP?[...x]:dseg(x)):[x])}
+// như parts nhưng gộp dãy số có nhiều cách chia thành một mục, các cách chia hiện trong "Chú ý"
+function ptoks(w){if(!isN(w)&&encw(w))return[bt(w)];const o=[];
+ for(const x of w.match(RX)||[w]){if(!isN(x)){o.push(bt(x));continue}
+  const S=dsegs(x);if(S.length>1){const al=[],seen=new Set();
+   for(const g of S){const c=g.map(q=>dAlts(q)[0].c).join(' ');if(!seen.has(c)){seen.add(c);al.push({p:null,c,l:(g.every(q=>q.length===1)?'từng số ':'nhóm ')+g.join(' + ')})}}
+   o.push({w:x,c:al[0].c,bad:false,m:al.length>1?al:null});continue}
+  o.push(...(S[0]||[...x]).map(bt))}return o}
+function bt(w){const al=isN(w)?dAlts(w):alts(w);charAlts(w).forEach(a=>{if(!al.some(b=>b.c===a.c))al.push(a)});{const yy=a=>a.p&&(bse(a.p[0])==='y'||bse(a.p[1])==='y')?1:0;al.sort((a,b)=>yy(b)-yy(a))}const p=al.length?al[0].p:(split(w)||(w&&Object.keys(D.C).find(k=>!isB(k)&&bse(k)===w)?[Object.keys(D.C).find(k=>!isB(k)&&bse(k)===w),Object.keys(D.V).find(isB)||'',0]:null));return{w,c:cd(p),bad:!cd(p),m:al.length>1?al:null}}
 const nn=x=>x.normalize('NFC'),NL=/^[^\p{L}\p{M}\d]*$/u;
 // mục nhiều từ trong bảng mã (cột phụ âm hoặc cột vần), mã theo thanh 0
 function phr(){const g={};for(const t of['C','V'])for(const k of Object.keys(D[t])){if(isB(k))continue;const x=nn(bse(k)).toLowerCase().trim(),w=x.split(/\s+/).filter(Boolean);if(w.length<2)continue;(g[w.join(' ')]=g[w.join(' ')]||{w,ks:[]}).ks.push([t,k])}
