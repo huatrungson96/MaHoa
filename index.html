@@ -88,7 +88,7 @@ button:disabled{opacity:.4;cursor:default}
 </style></head><body>
 <header class="top"><div class="logo"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1"/></svg></div><div><h1>Mã hoá chữ Việt</h1><small>Chữ → số, số → chữ</small></div></header>
 <div id="bn" class="card bn" hidden></div>
-<div id="lkc" class="card bn" hidden><div><b>Bảng mã đang khoá.</b> Bản lưu trên trình duyệt đã được mã hoá bằng mật khẩu. Nhập mật khẩu để dùng.</div><div class="row"><button id="bUl" class="p">Mở khoá</button><button id="bFg">Quên mật khẩu: xoá bản lưu</button></div></div>
+<div id="lkc" class="card bn" hidden><div><b>Bảng mã đang khoá.</b> Bản lưu trên trình duyệt đã được mã hoá bằng mật khẩu. Nhập mật khẩu để dùng.</div><input type="password" id="lkp" autocomplete="off" placeholder="Mật khẩu" style="font:inherit;width:100%;min-height:46px;padding:8px 10px;margin:8px 0 0;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--fg)"><div class="pl" id="lke" style="color:var(--bad)"></div><div class="row"><button id="bUl" class="p">Mở khoá</button><button id="bFg">Quên mật khẩu: xoá bản lưu</button></div></div>
 <div class="tabs"><button data-t="enc" class="on"><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Mã hoá</button><button data-t="dec"><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg>Giải mã</button><button data-t="tbl"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>Bảng mã</button><button data-t="cfg"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Cài đặt</button><button data-t="tm"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="14" r="7"/><path d="M12 14v-3M9 2h6M12 2v5"/></svg>Bấm giờ</button></div>
 <div id="st"></div><div id="tt" hidden></div><div id="pwd" hidden role="dialog"><div class="pl" id="pwm"></div><input type="password" id="pw1" autocomplete="off" placeholder="Mật khẩu"><input type="password" id="pw2" autocomplete="off" placeholder="Nhập lại mật khẩu" hidden><div class="pl" id="pwe" style="color:var(--bad)"></div><div class="row"><button id="pwy" class="p">Đồng ý</button><button id="pwn">Huỷ</button></div></div><div id="dq" hidden role="alertdialog"><div class="pl" id="dqm"></div><div class="row"><button id="dqy" class="p">Có</button><button id="dqn">Không</button></div></div>
 
@@ -150,10 +150,7 @@ button:disabled{opacity:.4;cursor:default}
 <div id="lgc" hidden><h2>Dữ liệu cũ trong trình duyệt</h2><div class="pl">Trình duyệt vẫn đang giữ một bản dữ liệu cũ của bảng mã (đã nạp vào bảng). Hãy lưu ra file JSON rồi xoá bản trong trình duyệt.</div><div class="row" id="lgb"><button id="bLs" class="p">Lưu ra file</button><button id="bLx">Xoá khỏi trình duyệt</button></div><div id="lgq" hidden><div class="pl"><b>Xác nhận xoá?</b> Bản dữ liệu cũ sẽ bị xoá khỏi trình duyệt và không khôi phục được. Hãy chắc là bạn đã lưu file JSON.</div><div class="row"><button id="bLy" class="p">Xác nhận xoá</button><button id="bLn">Huỷ</button></div></div></div>
 <h2>Lưu và mở file bảng mã</h2>
 <div class="row"><button id="bDl" class="p"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Lưu ra file JSON</button><button id="bFi"><svg class="ic" viewBox="0 0 24 24"><path d="M12 16V5M7 9l5-5 5 5M5 20h14"/></svg>Mở file JSON</button></div><input type="file" id="fIm" accept=".json,application/json" hidden>
-<textarea id="io" placeholder="Dữ liệu JSON của bảng mã"></textarea>
-<div class="row"><button id="bEx">Xuất ra ô trên</button><button class="p" id="bIm">Nhập từ ô trên</button></div>
-<p class="pl">Mặc định bảng mã không được lưu trong trình duyệt (trừ khi tích ô lưu ở trên). Mở file JSON để dùng; bấm “Lưu ra file” để chọn nơi lưu (máy tính: chọn thư mục và tên file; iPhone: chọn “Lưu vào Tệp” rồi chọn thư mục). Đóng trang là dữ liệu trong bảng mất.</p>
-<p class="pl">Thời điểm nhập = lần đầu lưu mã sau khi bảng trống, hoặc lúc nhập từ JSON. Việc tự xoá chỉ chạy khi trang đang mở hoặc được mở lại.</p></div>
+<p class="pl">Lưu ra file để giữ dữ liệu, mở file JSON để dùng lại. Đóng trang mà chưa lưu thì dữ liệu trong bảng sẽ mất.</p></div>
 
 <script>
 const $=s=>document.querySelector(s),TN=['Không dấu','Sắc','Huyền','Nặng','Hỏi/Ngã'],TO=[0,3,2,1,4],KEY='mahoa_chu_viet_v1';
@@ -398,11 +395,9 @@ function add(inp,T,size,glob){const k=$(inp).value.trim().toLowerCase().replace(
 $('#flt').oninput=()=>{PG['#tC']=0;PG['#tV']=0;render()};$('#ps').value=String(PS);$('#ps').onchange=e=>{PS=+e.target.value;try{localStorage.setItem('mahoa_ps_v1',PS)}catch(_){}PG['#tC']=0;PG['#tV']=0;render()};$('#bAC').onclick=()=>add('#aC',D.C,100,0);$('#bAV').onclick=()=>add('#aV',D.V,1000,1);$('#bBC').onclick=()=>addBlank(D.C,'#tC');$('#bBV').onclick=()=>addBlank(D.V,'#tV');
 ;
 $('#bX').onclick=()=>{D=defaults();save();render()};
-$('#bEx').onclick=async()=>{if(LOCK){say('Hãy mở khoá bảng mã trước.');return}let t=fmtJ(D);if(ENC){const pw=await getPw();if(!pw)return;try{t=await cEnc(t,pw)}catch(e){say('Không mã hoá được.');return}}$('#io').value=t};
-function doImport(t){try{const x=JSON.parse(t),C=cleanT(x.C,2),V=cleanT(x.V,3);D={C,V};save();render();say('Đã nhập '+Object.keys(C).length+' phụ âm, '+Object.keys(V).length+' vần. Nhớ bấm Lưu ra file để giữ lại.');if(hasData()){P.stamp=Date.now();P.wiped=null;sp();pol()}return true}catch(e){$('#io').value='Dữ liệu không hợp lệ';say('File JSON không đúng định dạng bảng mã.');return false}}
+function doImport(t){try{const x=JSON.parse(t),C=cleanT(x.C,2),V=cleanT(x.V,3);D={C,V};save();render();say('Đã nhập '+Object.keys(C).length+' phụ âm, '+Object.keys(V).length+' vần. Nhớ bấm Lưu ra file để giữ lại.');if(hasData()){P.stamp=Date.now();P.wiped=null;sp();pol()}return true}catch(e){say('File JSON không đúng định dạng bảng mã.');return false}}
 async function importText(t){if(LOCK){say('Bảng mã đang khoá. Hãy mở khoá hoặc xoá bản lưu trước khi nhập.');return false}
  const r=await readPlain(t,'Nhập mật khẩu để mở file JSON đã mã hoá.');if(!r)return false;const ok=doImport(r.txt);if(ok&&r.pw&&ENC&&!PW){PW=r.pw;KS=r.ks}return ok}
-$('#bIm').onclick=()=>importText($('#io').value);
 render();
 const UK='mahoa_ui_v1';const UDEF={mode:'light',ac:'#6a1b9a'},HX=/^#[0-9a-f]{6}$/i,nb=()=>({light:null,dark:null});let U={...UDEF,bg:nb()};try{const sv=JSON.parse(localStorage.getItem(UK))||{};if(!sv.ac&&sv.mode==='auto')sv.mode='light';U=Object.assign(U,sv);if(!HX.test(U.ac||''))U.ac=UDEF.ac;if(!U.bg||typeof U.bg!=='object')U.bg=nb();for(const k of['light','dark'])if(!HX.test(U.bg[k]||''))U.bg[k]=null}catch(e){}
 const effMode=()=>U.mode==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):U.mode;
@@ -442,7 +437,7 @@ function addM(t,n){const d=new Date(t);d.setMonth(d.getMonth()+n);return d.getTi
 function deadline(){if(P.exp==='date'){const t=new Date(P.date).getTime();return isNaN(t)?null:t}const n={month:1,quarter:3,year:12}[P.exp];return n&&P.stamp?addM(P.stamp,n):null}
 const fmt=t=>new Date(t).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'});
 function left(ms){const m=Math.max(1,Math.floor(ms/6e4));if(m<60)return m+' phút';const h=Math.floor(m/60);return h<48?h+' giờ':Math.floor(h/24)+' ngày'}
-function expire(){const had=hasData()||localStorage.getItem(KEY)!==null;D=defaults();base=fmtJ(D);try{localStorage.removeItem(KEY)}catch(e){}LOCK=false;LS=null;dirty=false;P.stamp=null;P.lastEx=null;if(P.exp==='date')P.exp='off';P.wiped=had?Date.now():null;sp();$('#io').value='';upd();render();syncCtl()}
+function expire(){const had=hasData()||localStorage.getItem(KEY)!==null;D=defaults();base=fmtJ(D);try{localStorage.removeItem(KEY)}catch(e){}LOCK=false;LS=null;dirty=false;P.stamp=null;P.lastEx=null;if(P.exp==='date')P.exp='off';P.wiped=had?Date.now():null;sp();upd();render();syncCtl()}
 function dl(){return saveFile()}
 function savedOk(){base=fmtJ(D);dirty=false;upd();P.lastEx=Date.now();snz=false;sp();pol();say('Đã lưu ra file JSON.')}
 async function saveFile(){if(LOCK){say('Hãy mở khoá bảng mã trước khi lưu.');return}let txt=fmtJ(D),sfx='';
@@ -468,11 +463,15 @@ $('#pe').onchange=e=>{P.exp=e.target.value;sp();syncCtl();check()};
 $('#pd').onchange=e=>{const t=new Date(e.target.value).getTime();if(isNaN(t)||t<=Date.now()){e.target.value=P.date||'';$('#pi').textContent='Ngày giờ phải ở tương lai.';return}P.date=e.target.value;sp();pol()};
 $('#pr').onchange=e=>{P.rem=e.target.value;snz=false;sp();pol()};
 $('#bDl').onclick=dl;$('#bFi').onclick=()=>$('#fIm').click();
-$('#fIm').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)f.text().then(async t=>{$('#io').value=t;if(await importText(t)){base=fmtJ(D);dirty=false;upd();say('Đã mở file '+f.name+'.')}})};
+$('#fIm').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)f.text().then(async t=>{if(await importText(t)){base=fmtJ(D);dirty=false;upd();say('Đã mở file '+f.name+'.')}})};
 if(!hasData()){if(!LOCK)P.stamp=null}else if(!P.stamp)P.stamp=Date.now();sp();base=fmtJ(D);addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});upd();
 function lkUi(){$('#lkc').hidden=!LOCK;$('#encOn').checked=ENC;$('#encRow').hidden=!ENC||LOCK;upd()}
-async function unlock(){if(!LOCK)return true;const r=await readPlain(LS,'Nhập mật khẩu để mở bảng mã đã lưu trên trình duyệt.');if(!r)return false;const d=fromText(r.txt);if(!d){say('Dữ liệu đã lưu bị hỏng.');return false}
- D=d;PW=r.pw;KS=r.ks;LOCK=false;LS=null;base=fmtJ(D);dirty=false;if(hasData()&&!P.stamp){P.stamp=Date.now();sp()}render();lkUi();pol();say('Đã mở khoá bảng mã.');return true}
+async function unlock(){if(!LOCK)return true;const inp=$('#lkp'),er=$('#lke'),pw=inp.value;er.textContent='';if(!pw){er.textContent='Hãy nhập mật khẩu.';inp.focus();return false}
+if(!hasCr()){say('Cách mở trang này không hỗ trợ giải mã. Hãy mở trang qua địa chỉ https://.');return false}
+let r;try{r=await cDec(LS,pw)}catch(e){er.textContent='Sai mật khẩu hoặc dữ liệu đã bị sửa hoặc hỏng.';inp.select();return false}
+const d=fromText(r.txt);if(!d){say('Dữ liệu đã lưu bị hỏng.');return false}
+D=d;PW=pw;KS=r.ks;LOCK=false;LS=null;inp.value='';base=fmtJ(D);dirty=false;if(hasData()&&!P.stamp){P.stamp=Date.now();sp()}render();lkUi();pol();say('Đã mở khoá bảng mã.');return true}
+$('#lkp').onkeydown=ev=>{if(ev.key==='Enter')unlock()};
 $('#bUl').onclick=unlock;
 $('#bFg').onclick=()=>ask('Xoá bản lưu đã khoá khỏi trình duyệt? Không khôi phục được nếu bạn không có file JSON.',()=>{try{localStorage.removeItem(KEY)}catch(e){}LOCK=false;LS=null;D=defaults();base=fmtJ(D);dirty=false;render();lkUi();pol();toast('Đã xoá bản lưu đã khoá.')});
 $('#encOn').onchange=async e=>{const el=e.target;
@@ -482,7 +481,7 @@ $('#encOn').onchange=async e=>{const el=e.target;
  else{el.checked=true;if(LOCK){say('Hãy mở khoá bảng mã trước khi tắt mã hoá.');return}
   ask('Tắt mã hoá: file JSON và bản lưu trên trình duyệt sẽ ở dạng chữ rõ, ai có file đều đọc được. Tắt mã hoá?',()=>{ENC=false;PW=null;KS=null;try{localStorage.setItem(ENCK,'0')}catch(x){}el.checked=false;persist();lkUi();toast('Đã tắt mã hoá JSON.')})}};
 $('#bPw').onclick=async()=>{const p=await askPw('Nhập mật khẩu mới (ít nhất 8 ký tự).',true);if(!p)return;PW=p;KS=null;persist();toast('Đã đổi mật khẩu. File JSON đã lưu trước đó vẫn dùng mật khẩu cũ.')};
-lkUi();if(LOCK)setTimeout(unlock,0);
+lkUi();
 syncCtl();check();setInterval(check,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});addEventListener('pageshow',check);
 </script><script>(function(){
