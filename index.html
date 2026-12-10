@@ -70,7 +70,8 @@ button:disabled{opacity:.4;cursor:default}
 .alt .k{margin:0;padding:2px 8px;border:1px solid var(--bd);border-radius:8px;font-variant-numeric:tabular-nums}
 .alt .k.use{border-color:var(--ac);font-weight:700;background:color-mix(in srgb,var(--ac) 14%,transparent)}
 .alt .k.hit{background:color-mix(in srgb,var(--ac) 32%,transparent);border-color:var(--ac)}
-.alt small{color:var(--dim);font-weight:400}.alt mark{background:none;color:var(--bad);font-weight:800;text-decoration:underline}.alt .k{max-width:100%;white-space:normal;overflow-wrap:anywhere}.out .k{white-space:normal;overflow-wrap:anywhere;max-width:100%}.out{overflow-wrap:anywhere}.cell.wide span{white-space:normal;overflow-wrap:anywhere;word-spacing:.1em}
+.alt small{color:var(--dim);font-weight:400}.tml{font-size:.85rem;color:var(--dim);text-align:center;min-height:1.3em;font-variant-numeric:tabular-nums}.tmr.lp{border-left:3px solid var(--ac);padding-left:8px}.tmc button:disabled{opacity:.4}.tmc .row button{padding:8px 4px;font-size:.86rem;white-space:nowrap}
+.alt mark{background:none;color:var(--bad);font-weight:800;text-decoration:underline}.alt .k{max-width:100%;white-space:normal;overflow-wrap:anywhere}.out .k{white-space:normal;overflow-wrap:anywhere;max-width:100%}.out{overflow-wrap:anywhere}.cell.wide span{white-space:normal;overflow-wrap:anywhere;word-spacing:.1em}
 .cell.multi::after{content:"!";position:absolute;left:5px;top:4px;font:700 .72rem/1 system-ui;color:var(--ac)}
 .opts{padding:10px 12px;margin:8px 0}.opts .pl{margin:0 0 8px}.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 14px 6px 10px;border:1px solid var(--bd);border-radius:999px;background:var(--card);font-size:.9rem;white-space:nowrap;cursor:pointer}.chip input{width:18px;height:18px;padding:0;flex:none}.chip:has(input:checked){border-color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,var(--card));font-weight:600}
 .opts{padding:0 12px}.opts summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;cursor:pointer;font-size:.88rem;list-style:none}.opts summary::-webkit-details-marker{display:none}.opts summary::after{content:"▾";color:var(--dim)}.opts[open] summary::after{content:"▴"}.opts summary small{margin-left:auto;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}.opts .chips{padding:2px 0 12px}
@@ -124,7 +125,7 @@ button:disabled{opacity:.4;cursor:default}
 <div class="row"><select id="tmM"><option value="up">Bấm giờ tiến (đếm lên)</option><option value="down">Bấm giờ lùi (đếm xuống, có giới hạn)</option></select></div>
 <div class="row" id="tmL" hidden><div class="tmi"><input id="tmP" type="number" inputmode="numeric" min="0" value="1" aria-label="Phút"><span>phút</span></div><div class="tmi"><input id="tmS" type="number" inputmode="numeric" min="0" max="59" value="0" aria-label="Giây"><span>giây</span></div></div>
 <div class="row"><button id="tmA" class="p">+ Thêm bộ bấm giờ</button></div>
-<div class="row"><button id="tmGo">Bắt đầu tất cả</button><button id="tmSt">Dừng tất cả</button></div>
+<div class="row"><button id="tmGo">Bắt đầu tất cả</button><button id="tmLp" title="Ghi mốc cho mọi bộ đang chạy">Ghi mốc tất cả</button><button id="tmSt">Dừng tất cả</button></div>
 <div id="tmList"></div>
 <h2>Kết quả đã lưu</h2><div id="tmR"></div>
 <div class="row"><button id="tmCp">Sao chép kết quả</button><button id="tmX">Xoá kết quả</button></div>
@@ -477,13 +478,17 @@ const shown=t=>t.m==='down'?Math.max(0,t.lim-el(t)):el(t);
 const lm=t=>t.m==='down'?'Lùi '+fm(t.lim).slice(0,5):'Tiến';
 function beep(){try{navigator.vibrate&&navigator.vibrate([200,100,200]);const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start();setTimeout(()=>{o.stop();a.close()},400)}catch(e){}}
 function stop(t,full){if(!t.run)return;t.el=full?t.lim:Date.now()-t.st;t.run=false;R.push({n:t.n,m:lm(t),ms:t.el,full:!!full,t:Date.now()});sv();if(full){beep();toast('Hết giờ: '+(t.n||'Bộ bấm giờ'))}}
-function start(t){t.run=true;t.st=Date.now();t.el=0}
+function start(t){t.run=true;t.st=Date.now();t.el=0;t.lc=0;t.pl=0;t.last=null}
+const lt=r=>'Mốc '+r.lap+': '+fm(r.ms)+' (+'+fm(r.d)+')';
+// ghi mốc: lưu thời điểm hiện tại, đồng hồ vẫn chạy tiếp
+function lap(t,now){const e=Math.min(now-t.st,t.m==='down'?t.lim:Infinity),r={n:t.n,m:lm(t),ms:e,lap:(t.lc||0)+1,d:e-(t.pl||0),t:now};t.lc=r.lap;t.pl=e;t.last=r;R.push(r);return r}
 function render(){const L=$('#tmList');L.innerHTML=T.length?'':'<div class="pl">Chưa có bộ bấm giờ nào. Hãy thêm ở trên.</div>';
 T.forEach(t=>{const d=document.createElement('div');d.className='card tmc';d.dataset.id=t.id;
-d.innerHTML='<div class="tmh"><b>'+E(t.n||'Không tên')+'</b><small>'+lm(t)+'</small></div><div class="tmd">'+fm(shown(t))+'</div><div class="row"><button data-a="tg" class="'+(t.run?'':'p')+'">'+(t.run?'Dừng &amp; lưu':'Bắt đầu')+'</button><button data-a="rs">Đặt lại</button><button data-a="dl">Xoá</button></div>';L.appendChild(d)});
-const q=$('#tmR');q.innerHTML=R.length?'':'<div class="pl">Chưa có kết quả.</div>';
-R.slice().reverse().forEach((r,i)=>{const d=document.createElement('div');d.className='tmr';d.innerHTML='<span>'+(R.length-i)+'. '+E(r.n||'Không tên')+' <small>'+r.m+(r.full?' · hết giờ':'')+' · '+new Date(r.t).toLocaleTimeString('vi-VN')+'</small></span><span>'+fm(r.ms)+'</span>';q.appendChild(d)});
-loop()}
+d.innerHTML='<div class="tmh"><b>'+E(t.n||'Không tên')+'</b><small>'+lm(t)+'</small></div><div class="tmd">'+fm(shown(t))+'</div><div class="tml">'+(t.last?lt(t.last):'')+'</div><div class="row"><button data-a="tg" class="'+(t.run?'':'p')+'">'+(t.run?'Dừng &amp; lưu':'Bắt đầu')+'</button><button data-a="lp"'+(t.run?'':' disabled')+'>Ghi mốc</button><button data-a="rs">Đặt lại</button><button data-a="dl">Xoá</button></div>';L.appendChild(d)});
+renderR();loop()}
+function renderR(){const q=$('#tmR');q.innerHTML=R.length?'':'<div class="pl">Chưa có kết quả.</div>';
+R.slice().reverse().forEach((r,i)=>{const d=document.createElement('div');d.className='tmr'+(r.lap?' lp':'');d.innerHTML='<span>'+(R.length-i)+'. '+E(r.n||'Không tên')+' <small>'+r.m+(r.full?' · hết giờ':'')+(r.lap?' · mốc '+r.lap+' (+'+fm(r.d)+')':'')+' · '+new Date(r.t).toLocaleTimeString('vi-VN')+'</small></span><span>'+fm(r.ms)+'</span>';q.appendChild(d)});
+}
 function tick(){let any=false;T.forEach(t=>{if(t.run){any=true;if(t.m==='down'&&el(t)>=t.lim){stop(t,true);render();return}}});
 document.querySelectorAll('.tmc').forEach(c=>{const t=T.find(x=>x.id==c.dataset.id);if(!t)return;const d=c.querySelector('.tmd');const v=fm(shown(t));if(d.textContent!==v)d.textContent=v;d.classList.toggle('end',t.m==='down'&&!t.run&&t.el>=t.lim)});
 if(!any){clearInterval(tk);tk=0}}
@@ -492,10 +497,19 @@ $('#tmM').onchange=()=>{$('#tmL').hidden=$('#tmM').value!=='down'};
 $('#tmA').onclick=()=>{const m=$('#tmM').value,lim=((+$('#tmP').value||0)*60+(+$('#tmS').value||0))*1000;if(m==='down'&&lim<=0){toast('Hãy nhập thời gian giới hạn lớn hơn 0.');return}
 T.push({id:Date.now()+Math.random(),n:$('#tmN').value.trim(),m,lim,run:false,st:0,el:0});$('#tmN').value='';sv();render()};
 $('#tmList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.closest('.tmc').dataset.id,t=T.find(x=>x.id==id);if(!t)return;const a=b.dataset.a;
-if(a==='tg'){t.run?stop(t,false):start(t)}else if(a==='rs'){t.run=false;t.el=0}else if(a==='dl'){T=T.filter(x=>x!==t)}sv();render()};
+if(a==='tg'){t.run?stop(t,false):start(t)}else if(a==='lp'){if(e.detail===0&&t.run)lap(t,Date.now())}else if(a==='rs'){t.run=false;t.el=0;t.lc=0;t.pl=0;t.last=null}else if(a==='dl'){T=T.filter(x=>x!==t)}sv();render()};
+// chạm là ghi ngay (pointerdown); nếu thao tác bị huỷ do cuộn trang thì hoàn tác mốc đó
+let LP=null;
+const lpShow=ts=>{ts.forEach(t=>{const c=document.querySelector('.tmc[data-id="'+t.id+'"] .tml');if(c)c.textContent=t.last?lt(t.last):''});renderR();sv()};
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('#tm button[data-a="lp"],#tmLp');if(!b||b.disabled)return;const now=Date.now();
+ const ts=b.id==='tmLp'?T.filter(t=>t.run):(t=>t&&t.run?[t]:[])(T.find(x=>x.id==b.closest('.tmc').dataset.id));if(!ts.length)return;
+ LP={pid:e.pointerId,list:ts.map(t=>({t,pl:t.pl,lc:t.lc,last:t.last,r:lap(t,now)}))};try{navigator.vibrate&&navigator.vibrate(25)}catch(x){}lpShow(ts)});
+document.addEventListener('pointercancel',e=>{if(!LP||e.pointerId!==LP.pid)return;LP.list.forEach(o=>{const i=R.lastIndexOf(o.r);if(i>=0)R.splice(i,1);o.t.pl=o.pl;o.t.lc=o.lc;o.t.last=o.last});const ts=LP.list.map(o=>o.t);LP=null;lpShow(ts)});
+document.addEventListener('pointerup',()=>{LP=null});
+$('#tmLp').onclick=e=>{if(e.detail!==0)return;const now=Date.now(),ts=T.filter(t=>t.run);ts.forEach(t=>lap(t,now));lpShow(ts)};
 $('#tmGo').onclick=()=>{T.forEach(t=>{if(!t.run)start(t)});sv();render()};
 $('#tmSt').onclick=()=>{T.forEach(t=>stop(t,false));sv();render()};
-$('#tmCp').onclick=()=>{if(!R.length){toast('Chưa có kết quả để sao chép.');return}const tx=R.map((r,i)=>(i+1)+'\t'+(r.n||'Không tên')+'\t'+r.m+'\t'+fm(r.ms)+(r.full?'\thết giờ':'')).join('\n');(navigator.clipboard?navigator.clipboard.writeText(tx):Promise.reject()).then(()=>toast('Đã sao chép kết quả.'),()=>{const a=document.createElement('textarea');a.value=tx;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Đã sao chép kết quả.')}catch(e){toast('Không sao chép được.')}a.remove()})};
+$('#tmCp').onclick=()=>{if(!R.length){toast('Chưa có kết quả để sao chép.');return}const tx=R.map((r,i)=>(i+1)+'\t'+(r.n||'Không tên')+'\t'+r.m+'\t'+fm(r.ms)+(r.full?'\thết giờ':r.lap?'\tmốc '+r.lap+' (+'+fm(r.d)+')':'')).join('\n');(navigator.clipboard?navigator.clipboard.writeText(tx):Promise.reject()).then(()=>toast('Đã sao chép kết quả.'),()=>{const a=document.createElement('textarea');a.value=tx;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Đã sao chép kết quả.')}catch(e){toast('Không sao chép được.')}a.remove()})};
 $('#tmX').onclick=()=>{if(R.length)$('#tmXq').hidden=false};$('#tmXn').onclick=()=>{$('#tmXq').hidden=true};
 $('#tmXy').onclick=()=>{R=[];sv();$('#tmXq').hidden=true;render();toast('Đã xoá kết quả.')};
 render();document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
