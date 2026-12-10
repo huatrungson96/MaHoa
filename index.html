@@ -70,7 +70,7 @@ button:disabled{opacity:.4;cursor:default}
 .alt .k{margin:0;padding:2px 8px;border:1px solid var(--bd);border-radius:8px;font-variant-numeric:tabular-nums}
 .alt .k.use{border-color:var(--ac);font-weight:700;background:color-mix(in srgb,var(--ac) 14%,transparent)}
 .alt .k.hit{background:color-mix(in srgb,var(--ac) 32%,transparent);border-color:var(--ac)}
-.alt small{color:var(--dim);font-weight:400}
+.alt small{color:var(--dim);font-weight:400}.alt .k{max-width:100%;white-space:normal;overflow-wrap:anywhere}.cell.wide span{white-space:normal;overflow-wrap:anywhere;word-spacing:.1em}
 .cell.multi::after{content:"!";position:absolute;left:5px;top:4px;font:700 .72rem/1 system-ui;color:var(--ac)}
 .opts{padding:10px 12px;margin:8px 0}.opts .pl{margin:0 0 8px}.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 14px 6px 10px;border:1px solid var(--bd);border-radius:999px;background:var(--card);font-size:.9rem;white-space:nowrap;cursor:pointer}.chip input{width:18px;height:18px;padding:0;flex:none}.chip:has(input:checked){border-color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,var(--card));font-weight:600}
 .opts{padding:0 12px}.opts summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;cursor:pointer;font-size:.88rem;list-style:none}.opts summary::-webkit-details-marker{display:none}.opts summary::after{content:"▾";color:var(--dim)}.opts[open] summary::after{content:"▴"}.opts summary small{margin-left:auto;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}.opts .chips{padding:2px 0 12px}
@@ -216,7 +216,18 @@ function cd(p){if(!p)return null;const a=(D.C[p[0]]||[])[p[2]],b=(D.V[p[1]]||[])
 function alts(w){let t=0;const s=w.toLowerCase().normalize('NFD').replace(/[\u0300\u0301\u0303\u0309\u0323]/g,m=>{t=TM[m];return''}).normalize('NFC'),out=[],seen=new Set();
  for(const i of Object.keys(D.C).sort((a,b)=>btxt(b).length-btxt(a).length)){const x=btxt(i);if(!s.startsWith(x))continue;const r=s.slice(x.length);if(!r){if(x==='y'&&!isB(i))for(const o of Object.keys(D.V).filter(isB)){const p=[i,o,t],c=cd(p);if(c!==null&&!seen.has(c)){seen.add(c);out.push({p,c})}}continue}for(const v of vks(r)){const p=[i,v,t],c=cd(p);if(c!==null&&!seen.has(c)){seen.add(c);out.push({p,c})}}}return out}
 function charAlts(w){const out=[],seen=new Set();if(!w||isB(w))return out;if(w==='y'&&!Object.keys(D.C).some(k=>!isB(k)&&bse(k)==='y'))return charAlts('i');for(const cw of Object.keys(D.C).filter(k=>!isB(k)&&bse(k)===w))for(const r of Object.keys(D.V)){if(!isB(r))continue;const p=[cw,r,0],c=cd(p);if(c!==null&&!seen.has(c)){seen.add(c);out.push({p,c})}}return out}
-function parts(w){if(alts(w).length||charAlts(w).length||split(w))return[w];return w.match(/[\p{L}\p{M}]+|\d|[^\s\p{L}\p{M}\d]/gu)||[w]}
+const RX=/[\p{L}\p{M}]+|\d+|[^\s\p{L}\p{M}\d]/gu;let NOGRP=0;
+// quét dãy số từ trái qua phải, lấy nhóm dài nhất có trong bảng mã, không có thì tách từng số
+function dseg(x){const mk=Math.max(1,...[...Object.keys(D.C),...Object.keys(D.V)].filter(k=>!isB(k)&&/^\d+$/.test(bse(k))).map(k=>bse(k).length)),o=[];
+ for(let i=0;i<x.length;){let L=Math.min(mk,x.length-i);for(;L>1;L--){const g=x.substr(i,L);if(alts(g).length||charAlts(g).length)break}o.push(x.substr(i,L));i+=L}return o}
+function parts(w){if(NOGRP&&/^\d+$/.test(w))return[...w];if(!NOGRP&&(alts(w).length||charAlts(w).length||split(w)))return[w];if(NOGRP&&(alts(w).length||charAlts(w).length||split(w))&&!/\d/.test(w))return[w];
+ return(w.match(RX)||[w]).flatMap(x=>/^\d+$/.test(x)?(NOGRP?[...x]:dseg(x)):[x])}
+// như parts nhưng gộp dãy số đã nhóm thành một mục, kèm cách tách từng số để chọn trong "Chú ý"
+function ptoks(w){if(alts(w).length||charAlts(w).length||split(w))return[bt(w)];const o=[];
+ for(const x of w.match(RX)||[w]){const g=/^\d+$/.test(x)?dseg(x):null;
+  if(g&&g.length>1&&g.length<x.length){const gt=g.map(bt);if(!gt.some(t=>t.bad)){const st=[...x].map(bt),gc=gt.map(t=>t.c).join(' ');
+   o.push({w:x,c:gc,bad:false,m:st.some(t=>t.bad)?null:[{p:null,c:gc,l:'nhóm '+g.join(' + ')},{p:null,c:st.map(t=>t.c).join(' '),l:'từng số '+[...x].join(' + ')}]});continue}}
+  o.push(...(g||[x]).map(bt))}return o}
 function bt(w){const al=alts(w);charAlts(w).forEach(a=>{if(!al.some(b=>b.c===a.c))al.push(a)});{const yy=a=>a.p&&(bse(a.p[0])==='y'||bse(a.p[1])==='y')?1:0;al.sort((a,b)=>yy(b)-yy(a))}const p=al.length?al[0].p:(split(w)||(w&&Object.keys(D.C).find(k=>!isB(k)&&bse(k)===w)?[Object.keys(D.C).find(k=>!isB(k)&&bse(k)===w),Object.keys(D.V).find(isB)||'',0]:null));return{w,c:cd(p),bad:!cd(p),m:al.length>1?al:null}}
 const nn=x=>x.normalize('NFC'),NL=/^[^\p{L}\p{M}\d]*$/u;
 // mục nhiều từ trong bảng mã (cột phụ âm hoặc cột vần), mã theo thanh 0
@@ -229,7 +240,7 @@ function pMatch(at,i,ph){const n=ph.w.length;if(i+n>at.length)return null;const 
   else if(j===n-1){if(!l.startsWith(w))return null;suf=a.slice(w.length);if(!NL.test(suf))return null;pc.push(a.slice(0,w.length))}
   else{if(l!==w)return null;pc.push(a)}}
  return{pre,suf,pc}}
-function toks(txt){const at=txt.split(/\s+/).filter(Boolean),P=phr(),out=[],one=w=>parts(w).map(bt);
+function toks(txt){const at=txt.split(/\s+/).filter(Boolean),P=phr(),out=[],one=w=>ptoks(w);
  for(let i=0;i<at.length;){let hit=null,ph=null;for(const q of P){const h=pMatch(at,i,q);if(h){const al=pAlts(q);if(al.length){hit=h;ph=q;hit.al=al;break}}}
   if(!hit){out.push(...one(at[i]));i++;continue}
   if(hit.pre)out.push(...one(hit.pre));
@@ -242,7 +253,7 @@ function nrm(x){return x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]
 function nlist(){const el=$('#nl');if(!el)return;const q=NQ.trim(),qn=nrm(q),dg=/^\d+$/.test(q)?q:'';
  const rows=NM.map(x=>({x,cm:x.m.map(a=>!!dg&&a.c.includes(dg))})).filter(r=>!q||nrm(r.x.w).includes(qn)||r.cm.some(Boolean));
  $('#nn').textContent=(q?rows.length+'/':'')+NM.length+' từ';
- el.innerHTML=rows.length?rows.map(r=>'<div class="alt"><b>'+esc(r.x.w)+'</b>'+r.x.m.map((a,i)=>'<span class="k'+(i?'':' use')+(r.cm[i]?' hit':'')+'">'+a.c+' <small>('+(a.p?esc(lab(a.p[0]))+' + '+esc(lab(a.p[1])):'mã từng từ')+')</small></span>').join('')+'</div>').join(''):'<div class="pl">Không tìm thấy.</div>'}
+ el.innerHTML=rows.length?rows.map(r=>'<div class="alt"><b>'+esc(r.x.w)+'</b>'+r.x.m.map((a,i)=>'<span class="k'+(i?'':' use')+(r.cm[i]?' hit':'')+'">'+a.c+' <small>('+(a.p?esc(lab(a.p[0]))+' + '+esc(lab(a.p[1])):esc(a.l||'mã từng từ'))+')</small></span>').join('')+'</div>').join(''):'<div class="pl">Không tìm thấy.</div>'}
 function notice(t){const m=[],seen=new Set();t.forEach(x=>{const k=x.w.toLowerCase();if(x.m&&!seen.has(k)){seen.add(k);m.push(x)}});const n=$('#nt');NM=m;n.hidden=!m.length;
  n.innerHTML=m.length?'<h2>Chú ý</h2><div class="pl">Các từ dưới đây tách được nhiều kiểu mã theo bảng mã. Kiểu đầu tiên (đậm, viền màu) là kiểu đang dùng trong kết quả.</div><div class="row"><input id="nq" type="search" placeholder="Tìm từ hoặc số mã…" autocomplete="off" autocapitalize="off"><span id="nn" class="pl" style="flex:0 0 auto"></span></div><div id="nl"></div>':'';
  if(m.length){$('#nq').value=NQ;$('#nq').oninput=e=>{NQ=e.target.value;nlist()};nlist()}}
@@ -252,9 +263,9 @@ function mark(r,t){if(!t)return r;const c=[...r],V=/[aăâeêioôơuưy]/,vi=c.m
  c[k]=(c[k]+MK[t]).normalize('NFC');return c.join('')}
 function decAll(t){if(t.length!=5)return[];const c=+t.slice(0,2),v=+t.slice(2),out=[];for(const r in D.V)D.V[r].forEach((x,g)=>{if(x!==v)return;for(const i in D.C)if(D.C[i][g]===c){const w=btxt(i)+mark(btxt(r),g);if(!out.includes(w))out.push(w)}});return out}
 function decTok(t){const a=decAll(t);return a.length?a[0]:null}
-function grid(id,items){$(id).innerHTML=items.map((x,i)=>'<div class="cell'+(x.bad?' bad':'')+(x.m?' multi':'')+'"><i>'+(i+1)+'</i><b>'+esc(x.w)+'</b><span>'+(x.c||'Error')+'</span></div>').join('')}
+function grid(id,items){$(id).innerHTML=items.map((x,i)=>'<div class="cell'+(x.bad?' bad':'')+(x.m?' multi':'')+(x.c&&x.c.includes(' ')?' wide" style="grid-column:span '+Math.min(x.c.split(' ').length,5):'')+'"><i>'+(i+1)+'</i><b>'+esc(x.w)+'</b><span>'+(x.c||'Error')+'</span></div>').join('')}
 let TT=0;function toast(m,undo){const t=$('#tt');t.innerHTML='<span></span>'+(undo?'<button id="tU">Hoàn tác</button>':'');t.firstChild.textContent=m;t.hidden=false;if(undo)$('#tU').onclick=()=>{$('#bUn').click();t.hidden=true};clearTimeout(TT);TT=setTimeout(()=>t.hidden=true,5000)}function say(m){$('#st').textContent=m;if(m)setTimeout(()=>$('#st').textContent='',4000)}
-function doEnc(){const t=toks($('#ein').value);grid('#gE',t);if(!$('#wS').hidden)grid('#gS',$('#ein').value.split(/\s+/).filter(Boolean).flatMap(parts).map(bt));notice(t);if(t.some(x=>x.bad))say('Có chữ chưa có mã. Vào tab Bảng mã để nhập.');$('#eout').innerHTML=t.map(x=>'<span class="k'+(x.c?'':' bad')+'">'+(x.c||'Error')+'</span>').join(' ')}
+function doEnc(){const t=toks($('#ein').value);grid('#gE',t);if(!$('#wS').hidden)grid('#gS',$('#ein').value.split(/\s+/).filter(Boolean).flatMap(w=>{NOGRP=1;try{return parts(w)}finally{NOGRP=0}}).map(bt));notice(t);if(t.some(x=>x.bad))say('Có chữ chưa có mã. Vào tab Bảng mã để nhập.');$('#eout').innerHTML=t.map(x=>'<span class="k'+(x.c?'':' bad')+'">'+(x.c||'Error')+'</span>').join(' ')}
 function doDec(){const t=$('#din').value.split(/\s+/).filter(Boolean).map(c=>{const a=/^\d{5}$/.test(c)?decAll(c):[];return{w:a.length?a[0]:'Error',c,bad:!a.length,m:a.length>1?a:null}});grid('#gD',t);$('#dout').innerHTML=t.map(x=>x.bad?'<span class="er">Error</span>':esc(x.w)+(x.m?'<sup class="er" title="Mã trùng">!</sup>':'')).join(' ');
 const dm=[...new Map(t.filter(x=>x.m).map(x=>[x.c,x])).values()],n=$('#dnt');n.hidden=!dm.length;n.innerHTML=dm.length?'<h2>Cảnh báo: mã trùng</h2>'+dm.map(x=>'<div class="alt"><b>'+x.c+'</b>'+x.m.map((a,i)=>'<span class="k'+(i?'':' use')+'">'+esc(a)+'</span>').join('')+'</div>').join('')+'<div class="pl">Một mã đang dùng cho nhiều chữ. Chữ đậm, viền màu là chữ được chọn trong kết quả.</div>':''}
 const cp=id=>{const v=$(id).textContent;try{navigator.clipboard.writeText(v);say('')}catch(e){const r=document.createRange();r.selectNodeContents($(id));getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand('copy')}};
