@@ -11,7 +11,8 @@
 :root{accent-color:var(--ac);--bg:color-mix(in srgb,var(--ac) var(--t1),var(--bg0));--card:color-mix(in srgb,var(--ac) var(--t2),var(--card0));--bd:color-mix(in srgb,var(--ac) var(--t3),var(--bg0));--fg:color-mix(in srgb,var(--ac) var(--t4),var(--fg0));--dim:color-mix(in srgb,var(--ac) var(--t4),var(--dim0));--cd:color-mix(in srgb,var(--ac) 75%,var(--fg0));--sh:color-mix(in srgb,var(--ac) 30%,transparent)}
 *{box-sizing:border-box}body{margin:0;padding:12px;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;max-width:760px;margin:auto}
 h1{font-size:1.2rem;margin:.2em 0 .5em}h2{font-size:.85rem;margin:14px 0 6px;color:var(--dim);text-transform:uppercase;letter-spacing:.04em}
-.tmc{padding-top:10px}.tmh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.tmh b{overflow-wrap:anywhere}.tmh small,.tmr small{opacity:.7}.tmd{font-size:2.3rem;font-weight:700;font-variant-numeric:tabular-nums;text-align:center;margin:6px 0}.tmd.end{color:var(--bad)}.tmr{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--bd)}.tmr span:last-child{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}.tmi{display:flex;align-items:center;gap:6px;flex:1}.tmi input{min-width:0}#dq{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;width:min(92vw,460px);padding:14px;border-radius:14px;background:var(--card);color:var(--fg);border:1px solid var(--bd);box-shadow:0 6px 24px rgba(0,0,0,.35)}.tabs{display:flex;gap:6px;margin-bottom:8px}.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px;min-height:54px;font-size:.78rem;min-width:0}
+.tmc{padding-top:10px}.tmh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.tmh b{overflow-wrap:anywhere}.tmh small,.tmr small{opacity:.7}.tmd{font-size:2.3rem;font-weight:700;font-variant-numeric:tabular-nums;text-align:center;margin:6px 0}.tmd.end{color:var(--bad)}.tmr{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--bd)}.tmr span:last-child{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}.tmi{display:flex;align-items:center;gap:6px;flex:1}.tmi input{min-width:0}#pwd{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:70;width:min(92vw,460px);padding:14px;border-radius:14px;background:var(--card);color:var(--fg);border:1px solid var(--bd);box-shadow:0 6px 24px rgba(0,0,0,.35)}#pwd input{font:inherit;width:100%;min-height:46px;padding:8px 10px;margin:6px 0;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--fg)}
+#dq{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;width:min(92vw,460px);padding:14px;border-radius:14px;background:var(--card);color:var(--fg);border:1px solid var(--bd);box-shadow:0 6px 24px rgba(0,0,0,.35)}.tabs{display:flex;gap:6px;margin-bottom:8px}.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px;min-height:54px;font-size:.78rem;min-width:0}
 button{font:inherit;min-height:46px;padding:8px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--fg);cursor:pointer}
 button.on,button.p{background:var(--ac);color:var(--acf);border-color:var(--ac);font-weight:600}
 textarea,input{font:inherit;width:100%;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--fg)}
@@ -76,8 +77,9 @@ button:disabled{opacity:.4;cursor:default}
 </style></head><body>
 <header class="top"><div class="logo"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1"/></svg></div><div><h1>Mã hoá chữ Việt</h1><small>Chữ → số, số → chữ</small></div></header>
 <div id="bn" class="card bn" hidden></div>
+<div id="lkc" class="card bn" hidden><div><b>Bảng mã đang khoá.</b> Bản lưu trên trình duyệt đã được mã hoá bằng mật khẩu. Nhập mật khẩu để dùng.</div><div class="row"><button id="bUl" class="p">Mở khoá</button><button id="bFg">Quên mật khẩu: xoá bản lưu</button></div></div>
 <div class="tabs"><button data-t="enc" class="on"><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Mã hoá</button><button data-t="dec"><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg>Giải mã</button><button data-t="tbl"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>Bảng mã</button><button data-t="cfg"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Cài đặt</button><button data-t="tm"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="14" r="7"/><path d="M12 14v-3M9 2h6M12 2v5"/></svg>Bấm giờ</button></div>
-<div id="st"></div><div id="tt" hidden></div><div id="dq" hidden role="alertdialog"><div class="pl" id="dqm"></div><div class="row"><button id="dqy" class="p">Có</button><button id="dqn">Không</button></div></div>
+<div id="st"></div><div id="tt" hidden></div><div id="pwd" hidden role="dialog"><div class="pl" id="pwm"></div><input type="password" id="pw1" autocomplete="off" placeholder="Mật khẩu"><input type="password" id="pw2" autocomplete="off" placeholder="Nhập lại mật khẩu" hidden><div class="pl" id="pwe" style="color:var(--bad)"></div><div class="row"><button id="pwy" class="p">Đồng ý</button><button id="pwn">Huỷ</button></div></div><div id="dq" hidden role="alertdialog"><div class="pl" id="dqm"></div><div class="row"><button id="dqy" class="p">Có</button><button id="dqn">Không</button></div></div>
 
 <div id="enc" class="sec on">
 <h2>Nhập văn bản</h2>
@@ -133,6 +135,7 @@ button:disabled{opacity:.4;cursor:default}
 <div class="row" id="pdw" hidden><input type="datetime-local" id="pd"></div><div class="pl" id="pi"></div>
 <h2>Nhắc tải JSON sao lưu</h2><select id="pr"><option value="0">Tắt nhắc</option><option value="1">Nhắc mỗi ngày</option><option value="7">Nhắc mỗi 7 ngày</option><option value="30">Nhắc mỗi 30 ngày</option></select>
 <h2>Lưu trên trình duyệt</h2><label class="pl" style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="keep" style="width:22px;height:22px;flex:0 0 auto">Lưu dữ liệu (bảng mã, bấm giờ) trên trình duyệt này — mặc định: không lưu</label><div class="pl" style="opacity:.7">Tích: bảng mã và dữ liệu bấm giờ tự lưu sau mỗi thay đổi và tự mở lại khi vào trang. Bỏ tích: bảng mã chỉ nằm trong trang, đóng trang sẽ mất nếu chưa lưu ra file JSON.</div>
+<label class="pl" style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="encOn" style="width:22px;height:22px;flex:0 0 auto">Mã hoá JSON bằng mật khẩu (file sao lưu và bản lưu trên trình duyệt)</label><div class="row" id="encRow" hidden><button id="bPw">Đổi mật khẩu</button></div><div class="pl" style="opacity:.7">AES-256-GCM, khoá sinh từ mật khẩu bằng PBKDF2 (600.000 vòng). Mật khẩu chỉ nằm trong bộ nhớ trang, không được lưu. Quên mật khẩu thì không khôi phục được dữ liệu. Dữ liệu bấm giờ không nằm trong phần mã hoá này.</div>
 <div id="lgc" hidden><h2>Dữ liệu cũ trong trình duyệt</h2><div class="pl">Trình duyệt vẫn đang giữ một bản dữ liệu cũ của bảng mã (đã nạp vào bảng). Hãy lưu ra file JSON rồi xoá bản trong trình duyệt.</div><div class="row" id="lgb"><button id="bLs" class="p">Lưu ra file</button><button id="bLx">Xoá khỏi trình duyệt</button></div><div id="lgq" hidden><div class="pl"><b>Xác nhận xoá?</b> Bản dữ liệu cũ sẽ bị xoá khỏi trình duyệt và không khôi phục được. Hãy chắc là bạn đã lưu file JSON.</div><div class="row"><button id="bLy" class="p">Xác nhận xoá</button><button id="bLn">Huỷ</button></div></div></div>
 <h2>Lưu và mở file bảng mã</h2>
 <div class="row"><button id="bDl" class="p"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Lưu ra file JSON</button><button id="bFi"><svg class="ic" viewBox="0 0 24 24"><path d="M12 16V5M7 9l5-5 5 5M5 20h14"/></svg>Mở file JSON</button></div><input type="file" id="fIm" accept=".json,application/json" hidden>
@@ -162,11 +165,33 @@ function fmtJ(d){const W={C:2,V:3};return'{'+['C','V'].map(t=>'"'+t+'":\n{'+Obje
 function cleanT(T,len){if(!T||typeof T!=='object'||Array.isArray(T))throw 0;const o={};for(const k in T){const a=T[k];if(!Array.isArray(a)||a.length!==5)throw 0;o[k]=a.map(v=>{if(v===null||v===undefined||v==='')return null;if(typeof v==='string'&&!/^\d+$/.test(v.trim()))throw 0;const n=Number(v);if(!Number.isInteger(n)||n<0||n>=Math.pow(10,len))throw 0;return n})}if(!Object.keys(o).some(isB))o['']=[null,null,null,null,null];return o}
 function fromText(t){try{const x=JSON.parse(t);return{C:cleanT(x.C,Infinity),V:cleanT(x.V,Infinity)}}catch(e){return null}}
 function fromStore(){try{return fromText(localStorage.getItem(KEY))}catch(e){return null}}
+/* ===== Mã hoá JSON: AES-256-GCM, khoá từ mật khẩu bằng PBKDF2-SHA256 ===== */
+const ENCK='mahoa_enc_v1',IT=600000,AAD=new TextEncoder().encode('mahoa-enc1');
+let ENC=false,PW=null,KS=null,LOCK=false,LS=null,pT=0,pQ=Promise.resolve();try{ENC=localStorage.getItem(ENCK)==='1'}catch(e){}
+const b64=u=>{u=new Uint8Array(u);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)},ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const hasCr=()=>!!(window.crypto&&crypto.subtle);
+function isEnv(t){try{const x=JSON.parse(t);return!!x&&typeof x==='object'&&x.mahoa==='enc1'}catch(e){return false}}
+async function dKey(pw,salt,it){const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:it,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function cEnc(txt,pw,ks){ks=ks||{};if(!ks.salt)ks.salt=crypto.getRandomValues(new Uint8Array(16));if(!ks.it)ks.it=IT;if(!ks.key)ks.key=await dKey(pw,ks.salt,ks.it);
+ const iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:AAD},ks.key,new TextEncoder().encode(txt));
+ return JSON.stringify({mahoa:'enc1',alg:'AES-256-GCM',kdf:'PBKDF2-SHA256',it:ks.it,salt:b64(ks.salt),iv:b64(iv),ct:b64(ct)})}
+async function cDec(t,pw){const x=JSON.parse(t),it=+x.it;if(!(it>=1e5&&it<=5e6))throw new Error('it');const salt=ub64(x.salt),key=await dKey(pw,salt,it),
+ pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(x.iv),additionalData:AAD},key,ub64(x.ct));return{txt:new TextDecoder().decode(pt),ks:{salt,it,key}}}
+function askPw(msg,conf){return new Promise(res=>{const d=$('#pwd'),a=$('#pw1'),b=$('#pw2'),e=$('#pwe');$('#pwm').textContent=msg;a.value=b.value='';b.hidden=!conf;e.textContent='';d.hidden=false;a.focus();
+ const end=v=>{d.hidden=true;a.value=b.value='';d.onkeydown=null;res(v)};
+ const ok=()=>{const v=a.value;if(!v){e.textContent='Hãy nhập mật khẩu.';return}if(conf){if(v.length<8){e.textContent='Mật khẩu cần ít nhất 8 ký tự.';return}if(v!==b.value){e.textContent='Hai lần nhập chưa giống nhau.';return}}end(v)};
+ $('#pwy').onclick=ok;$('#pwn').onclick=()=>end(null);d.onkeydown=ev=>{if(ev.key==='Enter')ok();if(ev.key==='Escape')end(null)}})}
+// đọc văn bản: nếu đã mã hoá thì hỏi mật khẩu. Trả về {txt,pw,ks} hoặc null nếu huỷ.
+async function readPlain(t,msg){if(!isEnv(t))return{txt:t};if(!hasCr()){say('Cách mở trang này không hỗ trợ giải mã. Hãy mở trang qua địa chỉ https://.');return null}
+ let pw=PW;for(;;){if(pw===null){pw=await askPw(msg,false);if(pw===null)return null}
+  try{const r=await cDec(t,pw);return{txt:r.txt,pw,ks:r.ks}}catch(e){say('Sai mật khẩu hoặc file đã bị sửa hoặc hỏng.');pw=null}}}
+async function getPw(){if(PW)return PW;const p=await askPw('Đặt mật khẩu để mã hoá JSON (ít nhất 8 ký tự). Quên mật khẩu thì không khôi phục được.',true);if(p){PW=p;KS=null}return p}
 const KEEPK='mahoa_keep_v1';let KEEP=false;try{KEEP=localStorage.getItem(KEEPK)==='1'}catch(e){}
 const OLD=fromStore();let D=OLD||defaults(),base=null,LEG=false;
 if(OLD&&!KEEP){if(hasData())LEG=true;else{try{localStorage.removeItem(KEY)}catch(e){}}}
+try{const sv=localStorage.getItem(KEY);if(KEEP&&sv&&isEnv(sv)){LOCK=true;ENC=true;LS=sv}}catch(e){}
 let dirty=false;
-function upd(){$('#sbar').classList.toggle('d',dirty);$('#sv').textContent=dirty?(KEEP?'Đã lưu trên trình duyệt · chưa sao lưu ra file':'Chưa lưu ra file — đóng trang sẽ mất dữ liệu'):hasData()?'Không có thay đổi chưa lưu':'Bảng trống — mở file JSON để bắt đầu';$('#bDc').hidden=!dirty}
+function upd(){$('#sbar').classList.toggle('d',dirty);$('#sv').textContent=dirty?(KEEP?'Đã lưu trên trình duyệt · chưa sao lưu ra file':'Chưa lưu ra file — đóng trang sẽ mất dữ liệu'):LOCK?'Bảng mã đang khoá — cần mở khoá':hasData()?'Không có thay đổi chưa lưu':'Bảng trống — mở file JSON để bắt đầu';$('#bDc').hidden=!dirty}
 function save(){dirty=true;upd();touch();persist()}
 function commit(){return saveFile()}
 base=null;const pad=(n,l)=>String(n).padStart(l,'0'),esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -342,8 +367,11 @@ function add(inp,T,size,glob){const k=$(inp).value.trim().toLowerCase().replace(
 $('#flt').oninput=()=>{PG['#tC']=0;PG['#tV']=0;render()};$('#ps').value=String(PS);$('#ps').onchange=e=>{PS=+e.target.value;try{localStorage.setItem('mahoa_ps_v1',PS)}catch(_){}PG['#tC']=0;PG['#tV']=0;render()};$('#bAC').onclick=()=>add('#aC',D.C,100,0);$('#bAV').onclick=()=>add('#aV',D.V,1000,1);$('#bBC').onclick=()=>addBlank(D.C,'#tC');$('#bBV').onclick=()=>addBlank(D.V,'#tV');
 ;
 $('#bX').onclick=()=>{D=defaults();save();render()};
-$('#bEx').onclick=()=>$('#io').value=fmtJ(D);
-$('#bIm').onclick=()=>{try{const x=JSON.parse($('#io').value),C=cleanT(x.C,2),V=cleanT(x.V,3);D={C,V};save();render();say('Đã nhập '+Object.keys(C).length+' phụ âm, '+Object.keys(V).length+' vần. Nhớ bấm Lưu ra file để giữ lại.')}catch(e){$('#io').value='Dữ liệu không hợp lệ';say('File JSON không đúng định dạng bảng mã.')}};
+$('#bEx').onclick=async()=>{if(LOCK){say('Hãy mở khoá bảng mã trước.');return}let t=fmtJ(D);if(ENC){const pw=await getPw();if(!pw)return;try{t=await cEnc(t,pw)}catch(e){say('Không mã hoá được.');return}}$('#io').value=t};
+function doImport(t){try{const x=JSON.parse(t),C=cleanT(x.C,2),V=cleanT(x.V,3);D={C,V};save();render();say('Đã nhập '+Object.keys(C).length+' phụ âm, '+Object.keys(V).length+' vần. Nhớ bấm Lưu ra file để giữ lại.');if(hasData()){P.stamp=Date.now();P.wiped=null;sp();pol()}return true}catch(e){$('#io').value='Dữ liệu không hợp lệ';say('File JSON không đúng định dạng bảng mã.');return false}}
+async function importText(t){if(LOCK){say('Bảng mã đang khoá. Hãy mở khoá hoặc xoá bản lưu trước khi nhập.');return false}
+ const r=await readPlain(t,'Nhập mật khẩu để mở file JSON đã mã hoá.');if(!r)return false;const ok=doImport(r.txt);if(ok&&r.pw&&ENC&&!PW){PW=r.pw;KS=r.ks}return ok}
+$('#bIm').onclick=()=>importText($('#io').value);
 render();
 const UK='mahoa_ui_v1';const UDEF={mode:'light',ac:'#6a1b9a'};let U={...UDEF};try{const sv=JSON.parse(localStorage.getItem(UK))||{};if(!sv.ac&&sv.mode==='auto')sv.mode='light';U=Object.assign(U,sv);if(!U.ac)U.ac=UDEF.ac}catch(e){}
 function applyUI(){const r=document.documentElement;if(U.mode==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',U.mode);
@@ -359,7 +387,9 @@ function milText(n){const all=[...new Set(MIL)].filter(w=>split(w));milText.max=
 let UD=null;$('#bUn').onclick=()=>{if(UD){UD.T[UD.k]=UD.v;UD=null;save();render();toast('Đã hoàn tác.')}$('#bUn').hidden=true};
 $('#bSv').onclick=commit;$('#bDc').onclick=()=>{D=fromText(base)||defaults();dirty=false;upd();render();persist()};
 
-function persist(){try{if(KEEP)localStorage.setItem(KEY,fmtJ(D))}catch(e){say('Không lưu được vào trình duyệt (bộ nhớ đầy hoặc bị chặn).')}}
+function persist(){if(LOCK||!KEEP)return;const bad=()=>say('Không lưu được vào trình duyệt (bộ nhớ đầy hoặc bị chặn).');
+ try{if(!ENC){localStorage.setItem(KEY,fmtJ(D));return}if(!PW||!hasCr())return;const txt=fmtJ(D);clearTimeout(pT);
+  pT=setTimeout(()=>{pQ=pQ.then(async()=>{if(!ENC||!PW||LOCK)return;try{KS=KS||{};const o=await cEnc(txt,PW,KS);if(ENC&&PW&&!LOCK)localStorage.setItem(KEY,o)}catch(e){bad()}})},150)}catch(e){bad()}}
 $('#keep').checked=KEEP;
 $('#keep').onchange=e=>{if(e.target.checked){KEEP=true;try{localStorage.setItem(KEEPK,'1')}catch(x){}LEG=false;persist();window.tmSave&&window.tmSave();upd();pol();toast('Đã bật lưu bảng mã trên trình duyệt.')}else{e.target.checked=true;ask('Bỏ tích sẽ xoá bảng mã và dữ liệu bấm giờ đang lưu trong trình duyệt. Hãy chắc là bạn đã lưu ra file JSON. Tiếp tục bỏ tích?',()=>{KEEP=false;try{localStorage.setItem(KEEPK,'0');localStorage.removeItem(KEY);localStorage.removeItem('mahoa_timer_v1')}catch(x){}$('#keep').checked=false;upd();toast('Đã tắt lưu trên trình duyệt và xoá bản lưu.')})}};
 /* ===== Tự xoá + nhắc sao lưu ===== */
@@ -372,10 +402,12 @@ function addM(t,n){const d=new Date(t);d.setMonth(d.getMonth()+n);return d.getTi
 function deadline(){if(P.exp==='date'){const t=new Date(P.date).getTime();return isNaN(t)?null:t}const n={month:1,quarter:3,year:12}[P.exp];return n&&P.stamp?addM(P.stamp,n):null}
 const fmt=t=>new Date(t).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'});
 function left(ms){const m=Math.max(1,Math.floor(ms/6e4));if(m<60)return m+' phút';const h=Math.floor(m/60);return h<48?h+' giờ':Math.floor(h/24)+' ngày'}
-function expire(){const had=hasData()||localStorage.getItem(KEY)!==null;D=defaults();base=fmtJ(D);try{localStorage.removeItem(KEY)}catch(e){}dirty=false;P.stamp=null;P.lastEx=null;if(P.exp==='date')P.exp='off';P.wiped=had?Date.now():null;sp();$('#io').value='';upd();render();syncCtl()}
+function expire(){const had=hasData()||localStorage.getItem(KEY)!==null;D=defaults();base=fmtJ(D);try{localStorage.removeItem(KEY)}catch(e){}LOCK=false;LS=null;dirty=false;P.stamp=null;P.lastEx=null;if(P.exp==='date')P.exp='off';P.wiped=had?Date.now():null;sp();$('#io').value='';upd();render();syncCtl()}
 function dl(){return saveFile()}
 function savedOk(){base=fmtJ(D);dirty=false;upd();P.lastEx=Date.now();snz=false;sp();pol();say('Đã lưu ra file JSON.')}
-async function saveFile(){const txt=fmtJ(D),n=new Date(),name='bang-ma-'+n.getFullYear()+pad(n.getMonth()+1,2)+pad(n.getDate(),2)+'.json';
+async function saveFile(){if(LOCK){say('Hãy mở khoá bảng mã trước khi lưu.');return}let txt=fmtJ(D),sfx='';
+ if(ENC){if(!hasCr()){say('Cách mở trang này không hỗ trợ mã hoá. Hãy mở trang qua địa chỉ https://.');return}const pw=await getPw();if(!pw){say('Đã huỷ, chưa lưu file.');return}try{txt=await cEnc(txt,pw);sfx='-mahoa'}catch(e){say('Không mã hoá được file.');return}}
+ const n=new Date(),name='bang-ma-'+n.getFullYear()+pad(n.getMonth()+1,2)+pad(n.getDate(),2)+sfx+'.json';
  try{
   if(window.showSaveFilePicker){const h=await window.showSaveFilePicker({suggestedName:name,types:[{description:'Bảng mã (JSON)',accept:{'application/json':['.json']}}]});const w=await h.createWritable();await w.write(txt);await w.close();savedOk();return}
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));
@@ -396,9 +428,21 @@ $('#pe').onchange=e=>{P.exp=e.target.value;sp();syncCtl();check()};
 $('#pd').onchange=e=>{const t=new Date(e.target.value).getTime();if(isNaN(t)||t<=Date.now()){e.target.value=P.date||'';$('#pi').textContent='Ngày giờ phải ở tương lai.';return}P.date=e.target.value;sp();pol()};
 $('#pr').onchange=e=>{P.rem=e.target.value;snz=false;sp();pol()};
 $('#bDl').onclick=dl;$('#bFi').onclick=()=>$('#fIm').click();
-$('#fIm').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)f.text().then(t=>{$('#io').value=t;$('#bIm').click();if($('#io').value!=='Dữ liệu không hợp lệ'){base=fmtJ(D);dirty=false;upd();say('Đã mở file '+f.name+'.')}})};
-$('#bIm').addEventListener('click',()=>{if($('#io').value!=='Dữ liệu không hợp lệ'&&hasData()){P.stamp=Date.now();P.wiped=null;sp();pol()}});
-if(!hasData())P.stamp=null;else if(!P.stamp)P.stamp=Date.now();sp();base=fmtJ(D);addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});upd();
+$('#fIm').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)f.text().then(async t=>{$('#io').value=t;if(await importText(t)){base=fmtJ(D);dirty=false;upd();say('Đã mở file '+f.name+'.')}})};
+if(!hasData()){if(!LOCK)P.stamp=null}else if(!P.stamp)P.stamp=Date.now();sp();base=fmtJ(D);addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});upd();
+function lkUi(){$('#lkc').hidden=!LOCK;$('#encOn').checked=ENC;$('#encRow').hidden=!ENC||LOCK;upd()}
+async function unlock(){if(!LOCK)return true;const r=await readPlain(LS,'Nhập mật khẩu để mở bảng mã đã lưu trên trình duyệt.');if(!r)return false;const d=fromText(r.txt);if(!d){say('Dữ liệu đã lưu bị hỏng.');return false}
+ D=d;PW=r.pw;KS=r.ks;LOCK=false;LS=null;base=fmtJ(D);dirty=false;if(hasData()&&!P.stamp){P.stamp=Date.now();sp()}render();lkUi();pol();say('Đã mở khoá bảng mã.');return true}
+$('#bUl').onclick=unlock;
+$('#bFg').onclick=()=>ask('Xoá bản lưu đã khoá khỏi trình duyệt? Không khôi phục được nếu bạn không có file JSON.',()=>{try{localStorage.removeItem(KEY)}catch(e){}LOCK=false;LS=null;D=defaults();base=fmtJ(D);dirty=false;render();lkUi();pol();toast('Đã xoá bản lưu đã khoá.')});
+$('#encOn').onchange=async e=>{const el=e.target;
+ if(el.checked){if(LOCK){el.checked=false;return}if(!hasCr()){el.checked=false;say('Cách mở trang này không hỗ trợ mã hoá. Hãy mở trang qua địa chỉ https://.');return}
+  const p=await askPw('Đặt mật khẩu để mã hoá JSON (ít nhất 8 ký tự). Quên mật khẩu thì không khôi phục được dữ liệu.',true);if(!p){el.checked=false;return}
+  PW=p;KS=null;ENC=true;try{localStorage.setItem(ENCK,'1')}catch(x){}persist();lkUi();toast('Đã bật mã hoá JSON.')}
+ else{el.checked=true;if(LOCK){say('Hãy mở khoá bảng mã trước khi tắt mã hoá.');return}
+  ask('Tắt mã hoá: file JSON và bản lưu trên trình duyệt sẽ ở dạng chữ rõ, ai có file đều đọc được. Tắt mã hoá?',()=>{ENC=false;PW=null;KS=null;try{localStorage.setItem(ENCK,'0')}catch(x){}el.checked=false;persist();lkUi();toast('Đã tắt mã hoá JSON.')})}};
+$('#bPw').onclick=async()=>{const p=await askPw('Nhập mật khẩu mới (ít nhất 8 ký tự).',true);if(!p)return;PW=p;KS=null;persist();toast('Đã đổi mật khẩu. File JSON đã lưu trước đó vẫn dùng mật khẩu cũ.')};
+lkUi();if(LOCK)setTimeout(unlock,0);
 syncCtl();check();setInterval(check,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});addEventListener('pageshow',check);
 </script><script>(function(){
