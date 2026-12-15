@@ -111,7 +111,7 @@ button:disabled{opacity:.4;cursor:default}
 <textarea id="din" placeholder="Dán dãy mã, ví dụ: 02122 …"></textarea>
 <div class="row"><button class="p" id="bD"><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg>GIẢI MÃ</button></div>
 <div class="row"><button id="bRd"><svg class="ic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span class="a">Đọc số (tự nhận đủ 5 số)</span><span class="b">Dừng</span></button></div>
-<div class="card" id="rdBx" hidden><div class="pl">Nhóm 5 số vừa nhận</div><div id="rdBig" style="font-size:1.9rem;font-weight:700;letter-spacing:.12em;color:var(--fg)">–</div><div class="pl" id="rdSt"></div></div>
+<div class="card" id="rdBx" hidden><div class="pl">Nhóm 5 số vừa nhận</div><div id="rdBig" style="font-size:1.9rem;font-weight:700;letter-spacing:.12em;color:var(--fg)">–</div><div class="pl" id="rdSt" style="white-space:pre-line"></div></div>
 <div class="out" id="dout" style="color:var(--fg)"></div>
 <div class="row"><button id="cD"><svg class="ic" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>Sao chép chữ</button></div>
 <div class="grid" id="gD"></div>
@@ -291,21 +291,31 @@ const cp=id=>{const v=$(id).textContent;try{navigator.clipboard.writeText(v);say
 $('#bSw').onclick=()=>{const w=$('#wS'),on=w.hidden;w.hidden=!on;$('#gE').hidden=on;$('#bSw').classList.toggle('on',on);$('#bSw').setAttribute('aria-pressed',on);if(on)doEnc()};$('#bE').onclick=doEnc;$('#bD').onclick=doDec;$('#cE').onclick=()=>cp('#eout');$('#cD').onclick=()=>cp('#dout');
 // Đọc số bằng giọng nói: người dùng đọc liên tục theo nhịp của mình; đủ 5 số thì tự thu nhóm đó, hiển thị rồi nhận tiếp 5 số sau
 const DWD={'không':0,'linh':0,'lẻ':0,'một':1,'mốt':1,'hai':2,'ba':3,'bốn':4,'tư':4,'năm':5,'lăm':5,'sáu':6,'bảy':7,'tám':8,'chín':9};
-let drec=null,dbuf='',dLast='',dact=false;
+let drec=null,dbuf='',dLast='',dact=false,dMsg='',dHeard='';
 const dDigits=t=>{let o='';t.toLowerCase().normalize('NFC').split(/[^0-9\p{L}]+/u).forEach(w=>{if(!w)return;if(/^[0-9]+$/.test(w))o+=w;else if(Object.prototype.hasOwnProperty.call(DWD,w))o+=DWD[w]});return o};
-function dShow(){$('#rdBx').hidden=!(dact||dLast||dbuf);$('#rdBig').textContent=dLast||(dbuf?'':'–');
- $('#rdSt').textContent=(dact?'Đang nghe, cứ đọc theo nhịp của bạn. ':'Đã dừng. ')+'Đang chờ số: '+dbuf.length+'/5'+(dbuf?' ('+dbuf+')':'')}
+function dShow(){$('#rdBx').hidden=!(dact||dLast||dbuf||dMsg);$('#rdBig').textContent=dLast||'–';
+ $('#rdSt').textContent=(dMsg?dMsg+'\n':'')+(dact?'Đang nghe, cứ đọc theo nhịp của bạn. ':'Đã dừng. ')+'Đang chờ số: '+dbuf.length+'/5'+(dbuf?' ('+dbuf+')':'')+(dHeard?'\nNghe được: “'+dHeard+'”':'')}
 function dFeed(d){dbuf+=d;let add=false;while(dbuf.length>=5){const g=dbuf.slice(0,5);dbuf=dbuf.slice(5);const v=$('#din').value.trim();$('#din').value=(v?v+' ':'')+g;dLast=g;add=true}
  if(add)doDec();dShow()}
 function dOff(){dact=false;const r=drec;drec=null;if(r){try{r.abort()}catch(e){}}$('#bRd').classList.remove('rec');dShow()}
+function dErr(c){const sec=window.isSecureContext,m={'not-allowed':sec?'Chưa cấp quyền micro. Hãy bật Micro cho Chrome trong cài đặt trang/ứng dụng.':'Trang đang mở từ file (địa chỉ '+location.protocol+'), Chrome chặn micro. Hãy mở trang qua địa chỉ https://.','service-not-allowed':sec?'Dịch vụ nhận giọng nói bị chặn hoặc chưa bật trên máy.':'Trang đang mở từ file ('+location.protocol+'), Chrome chặn nhận giọng nói. Hãy mở qua địa chỉ https://.','network':'Không có mạng nên không nhận được giọng nói. Hãy kiểm tra kết nối.','audio-capture':'Không tìm thấy micro trên thiết bị.','language-not-supported':'Thiết bị chưa hỗ trợ nhận giọng nói tiếng Việt.'};return m[c]||'Không dùng được micro'+(c?' ('+c+')':'')}
 $('#bRd').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){say('Trình duyệt này không hỗ trợ nhận giọng nói');return}
  if(dact){dOff();return}
- dbuf='';dLast='';dact=true;
- const start=()=>{const r=new SR();drec=r;r.lang='vi-VN';r.continuous=true;r.interimResults=false;
-  r.onresult=e=>{if(!$('#dec').classList.contains('on')){dOff();return}for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)dFeed(dDigits(e.results[i][0].transcript))};
-  r.onerror=ev=>{if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){say('Trang chưa được cấp quyền micro.');dOff()}};
-  r.onend=()=>{if(drec!==r)return;if(dact&&$('#dec').classList.contains('on'))setTimeout(()=>{if(dact&&drec===r){try{start()}catch(e){dOff()}}},150);else dOff()};
-  try{r.start()}catch(e){dOff()}};
+ dbuf='';dLast='';dHeard='';dMsg=window.isSecureContext?'Đang bật micro…':'Lưu ý: trang đang mở từ file ('+location.protocol+') nên Chrome có thể chặn micro; nếu không nhận được hãy mở qua địa chỉ https://.';dact=true;
+ const start=()=>{const r=new SR(),cons=[];drec=r;r.lang='vi-VN';r.continuous=true;r.interimResults=true;
+  r.onaudiostart=()=>{if(drec===r){dMsg='Micro đã bật, hãy đọc số.';dShow()}};
+  r.onspeechstart=()=>{if(drec===r){dMsg='Đang nhận giọng nói…';dShow()}};
+  r.onresult=e=>{if(drec!==r)return;if(!$('#dec').classList.contains('on')){dOff();return}
+   let h='';for(let i=0;i<e.results.length;i++)h+=e.results[i][0].transcript+' ';dHeard=h.trim().slice(-80);
+   for(let i=e.resultIndex;i<e.results.length;i++){const R=e.results[i],d=dDigits(R[0].transcript),c=cons[i]||0;
+    if(R.isFinal){if(d.length>c)dFeed(d.slice(c));cons[i]=Math.max(c,d.length)}
+    else{const m=Math.floor((d.length-c)/5)*5;if(m>0){dFeed(d.slice(c,c+m));cons[i]=c+m}}}
+   dShow()};
+  r.onerror=ev=>{if(drec!==r)return;const c=ev&&ev.error;if(c==='aborted')return;
+   if(c==='no-speech'){dMsg='Chưa nghe thấy giọng nói, hãy đọc to và gần micro hơn.';dShow();return}
+   dMsg=dErr(c);say(dMsg);dOff()};
+  r.onend=()=>{if(drec!==r)return;if(dact&&$('#dec').classList.contains('on'))setTimeout(()=>{if(dact&&drec===r){try{start()}catch(e){dMsg='Không bật lại được micro.';dOff()}}},150);else dOff()};
+  try{r.start()}catch(e){dMsg='Không bật được micro'+(window.isSecureContext?'.':': trang đang mở từ file, hãy mở qua địa chỉ https://.');dOff()}};
  start();$('#bRd').classList.add('rec');dShow()};
 
 const PG_=[
