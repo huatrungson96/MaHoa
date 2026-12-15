@@ -110,13 +110,12 @@ button:disabled{opacity:.4;cursor:default}
 <h2>Nhập dãy mã</h2>
 <textarea id="din" placeholder="Dán dãy mã, ví dụ: 02122 …"></textarea>
 <div class="row"><button class="p" id="bD"><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg>GIẢI MÃ</button></div>
-<div class="row"><button id="bRd"><svg class="ic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span class="a">Đọc số (tự nhận đủ 5 số)</span><span class="b">Dừng</span></button></div>
-<div class="card" id="rdBx" hidden><div class="pl">Nhóm 5 số vừa nhận (bản đọc số v4)</div><div id="rdBig" style="font-size:1.9rem;font-weight:700;letter-spacing:.12em;color:var(--fg)">–</div><div class="pl" id="rdSt" style="white-space:pre-line"></div></div>
+<div class="row"><button id="bRd"><svg class="ic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span class="a">Đọc số</span><span class="b">Dừng</span></button></div>
+<div class="card" id="rdBx" hidden><div class="pl">5 số vừa nhận (v4)</div><div id="rdBig" style="font-size:1.9rem;font-weight:700;letter-spacing:.12em;color:var(--fg)">–</div><div class="pl" id="rdSt" style="white-space:pre-line"></div></div>
 <div class="out" id="dout" style="color:var(--fg)"></div>
-<div class="row"><button id="cD"><svg class="ic" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>Sao chép chữ</button></div>
+<div class="row"><button id="cD"><svg class="ic" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>Sao chép chữ</button><button id="xD"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Xoá</button></div>
 <div class="grid" id="gD"></div>
 <div id="dnt" class="card" hidden></div>
-<p class="note">Mỗi ô: chữ ở trên, mã ở dưới, số nhỏ góc phải là thứ tự. Mỗi từ hoặc ký tự cách nhau bằng dấu cách, viết liền là một từ. Không có trong bảng mã thì hiện Error đỏ. Hỏi/ngã giải mã ra dấu hỏi.</p>
 </div>
 
 <div id="tbl" class="sec">
@@ -294,7 +293,7 @@ const DWD={'không':0,'linh':0,'lẻ':0,'một':1,'mốt':1,'hai':2,'ba':3,'bố
 let drec=null,dbuf='',dLast='',dact=false,dMsg='',dHeard='';
 const dDigits=t=>{let o='';t.toLowerCase().normalize('NFC').split(/[^0-9\p{L}]+/u).forEach(w=>{if(!w)return;if(/^[0-9]+$/.test(w))o+=w;else if(Object.prototype.hasOwnProperty.call(DWD,w))o+=DWD[w]});return o};
 function dShow(){$('#rdBx').hidden=!(dact||dLast||dbuf||dMsg);$('#rdBig').textContent=dLast||'–';
- $('#rdSt').textContent=(dMsg?dMsg+'\n':'')+(dact?'Đang nghe, cứ đọc theo nhịp của bạn. ':'Đã dừng. ')+'Đang chờ số: '+dbuf.length+'/5'+(dbuf?' ('+dbuf+')':'')+(dHeard?'\nNghe được: “'+dHeard+'”':'')}
+ $('#rdSt').textContent=(dMsg?dMsg+'\n':'')+(dact?'Đang nghe. ':'Đã dừng. ')+'Chờ '+dbuf.length+'/5'+(dbuf?' ('+dbuf+')':'')+(dHeard?'\nNghe: “'+dHeard+'”':'')}
 function dFeed(d){dbuf+=d;let add=false;while(dbuf.length>=5){const g=dbuf.slice(0,5);dbuf=dbuf.slice(5);const v=$('#din').value.trim();$('#din').value=(v?v+' ':'')+g;dLast=g;add=true}
  if(add)doDec();dShow()}
 function dOff(){dact=false;const r=drec;drec=null;if(r){try{r.abort()}catch(e){}}$('#bRd').classList.remove('rec');dShow()}
@@ -303,8 +302,8 @@ $('#bRd').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRec
  if(dact){dOff();return}
  dbuf='';dLast='';dHeard='';dMsg=window.isSecureContext?'Đang bật micro…':'Lưu ý: trang đang mở từ file ('+location.protocol+') nên Chrome có thể chặn micro; nếu không nhận được hãy mở qua địa chỉ https://.';dact=true;
  const start=()=>{const r=new SR(),cons=[];drec=r;r.lang='vi-VN';r.continuous=true;r.interimResults=true;
-  r.onaudiostart=()=>{if(drec===r){dMsg='Micro đã bật, hãy đọc số.';dShow()}};
-  r.onspeechstart=()=>{if(drec===r){dMsg='Đang nhận giọng nói…';dShow()}};
+  r.onaudiostart=()=>{if(drec===r){dMsg='Mời đọc số.';dShow()}};
+  r.onspeechstart=()=>{if(drec===r){dMsg='Đang nhận…';dShow()}};
   r.onresult=e=>{if(drec!==r)return;if(!$('#dec').classList.contains('on')){dOff();return}
    let h='';for(let i=0;i<e.results.length;i++)h+=e.results[i][0].transcript+' ';dHeard=h.trim().slice(-80);
    for(let i=e.resultIndex;i<e.results.length;i++){const R=e.results[i],d=dDigits(R[0].transcript),c=cons[i]||0;
@@ -312,11 +311,13 @@ $('#bRd').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRec
     else{const m=Math.floor((d.length-c)/5)*5;if(m>0){dFeed(d.slice(c,c+m));cons[i]=c+m}}}
    dShow()};
   r.onerror=ev=>{if(drec!==r)return;const c=ev&&ev.error;if(c==='aborted')return;
-   if(c==='no-speech'){dMsg='Chưa nghe thấy giọng nói, hãy đọc to và gần micro hơn.';dShow();return}
+   if(c==='no-speech'){dMsg='Chưa nghe thấy, hãy đọc to hơn.';dShow();return}
    dMsg=dErr(c);say(dMsg);dOff()};
   r.onend=()=>{if(drec!==r)return;if(dact&&$('#dec').classList.contains('on'))setTimeout(()=>{if(dact&&drec===r){try{start()}catch(e){dMsg='Không bật lại được micro.';dOff()}}},150);else dOff()};
   try{r.start()}catch(e){dMsg='Không bật được micro'+(window.isSecureContext?'.':': trang đang mở từ file, hãy mở qua địa chỉ https://.');dOff()}};
  start();$('#bRd').classList.add('rec');dShow()};
+// xoá dãy mã đã nhập/đã đọc, kết quả giải mã và các số đang chờ (nếu đang nghe thì vẫn tiếp tục nghe nhóm mới)
+$('#xD').onclick=()=>{$('#din').value='';['#dout','#gD','#dnt'].forEach(i=>$(i).innerHTML='');$('#dnt').hidden=true;dbuf='';dLast='';dHeard='';dMsg=dact?'Đã xoá.':'';dShow()};
 
 const PG_=[
 ['giữ vững chủ quyền biên cương','bảo vệ tổ quốc thân thương','chiến sĩ canh gác đêm trường','quân dân một dạ kiên cường','đảng ta soi sáng con đường'],
