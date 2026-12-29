@@ -100,7 +100,7 @@ button:disabled{opacity:.4;cursor:default}
 <details class="card opts"><summary><span>Tuỳ chọn ngẫu nhiên</span><small id="rsum"></small></summary><div class="chips"><label class="chip"><input type="checkbox" id="rP" checked>Câu gieo vần quốc phòng – chính trị</label><label class="chip"><input type="checkbox" id="rW" checked>Từ có nghĩa</label><label class="chip"><input type="checkbox" id="rG">Ghép phụ âm + vần (hay vô nghĩa)</label><label class="chip"><input type="checkbox" id="rD" checked>Số</label><label class="chip"><input type="checkbox" id="rL">Chữ cái lẻ</label><label class="chip"><input type="checkbox" id="rS" checked>Ký tự đặc biệt</label></div></details>
 <h2>Kết quả mã</h2>
 <div class="out" id="eout"></div>
-<div class="row sm"><button id="cE" title="Sao chép mã"><svg class="ic" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>Sao chép</button><button id="bSw" aria-pressed="false" title="Hiện hoặc ẩn mã từng từ"><svg class="ic" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Từng từ</button></div>
+<div class="row sm"><button id="cE" title="Sao chép mã"><svg class="ic" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>Sao chép</button><button id="bSw" aria-pressed="false" title="Hiện hoặc ẩn mã từng từ"><svg class="ic" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Từng từ</button><button id="bSp" aria-pressed="false">🔊 Đọc mã</button></div><details class="card opts"><summary><span>Giọng đọc</span><small id="spSum">Nữ, 1.35×</small></summary><div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:8px;padding-bottom:10px"><select id="spG" aria-label="Giọng nam hoặc nữ" style="width:100%;min-width:0;margin:0"><option value="f">Giọng nữ</option><option value="m">Giọng nam</option></select><select id="spV" aria-label="Giọng đọc" style="width:100%;min-width:0;margin:0"></select><label style="grid-column:1/-1;display:flex;gap:10px;align-items:center;min-width:0;margin:0">Tốc độ <input id="spS" type="range" min="0.8" max="2.5" step="0.05" value="1.35" style="flex:1 1 0;width:0;min-width:0;height:32px;margin:0;padding:0;border:0;background:none;box-shadow:none;box-sizing:border-box"><output id="spO" style="flex:0 0 3.5em;text-align:right">1.35×</output></label></div></details>
 <div id="wS" hidden><div class="pl">Mã khi mã hoá từng từ riêng, không gộp cụm.</div><div class="grid" id="gS"></div></div>
 <div class="grid" id="gE"></div>
 <div id="nt" class="card" hidden></div>
@@ -288,7 +288,10 @@ let TT=0;function toast(m,undo){const t=$('#tt');t.innerHTML='<span></span>'+(un
 function doEnc(){const t=toks($('#ein').value);grid('#gE',t);if(!$('#wS').hidden)grid('#gS',$('#ein').value.split(/\s+/).filter(Boolean).flatMap(w=>{NOGRP=1;try{return parts(w)}finally{NOGRP=0}}).map(bt));notice(t);if(t.some(x=>x.bad))say('Có chữ chưa có mã. Vào tab Bảng mã để nhập.');$('#eout').innerHTML=t.map(x=>'<span class="k'+(x.c?'':' bad')+'">'+(x.c||'Error')+'</span>').join(' ')}
 function doDec(){const t=$('#din').value.split(/\s+/).filter(Boolean).map(c=>{const a=/^\d{5}$/.test(c)?decAll(c):[];return{w:a.length?a[0]:'Error',c,bad:!a.length,m:a.length>1?a:null}});grid('#gD',t);$('#dout').innerHTML=t.map(x=>x.bad?'<span class="er">Error</span>':esc(x.w)+(x.m?'<sup class="er" title="Mã trùng">!</sup>':'')).join(' ');
 const dm=[...new Map(t.filter(x=>x.m).map(x=>[x.c,x])).values()],n=$('#dnt');n.hidden=!dm.length;n.innerHTML=dm.length?'<h2>Cảnh báo: mã trùng</h2>'+dm.map(x=>'<div class="alt"><b>'+x.c+'</b>'+x.m.map((a,i)=>'<span class="k'+(i?'':' use')+'">'+esc(a)+'</span>').join('')+'</div>').join('')+'<div class="pl">Một mã đang dùng cho nhiều chữ. Chữ đậm, viền màu là chữ được chọn trong kết quả.</div>':''}
-const cp=id=>{const v=$(id).textContent;try{navigator.clipboard.writeText(v);say('')}catch(e){const r=document.createRange();r.selectNodeContents($(id));getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand('copy')}};
+const cp=id=>{const v=$(id).textContent.trim();if(!v){toast('Chưa có gì để sao chép.');return}
+ const ok=()=>{say('');toast('Đã sao chép '+v.split(/\s+/).length+(id==='#eout'?' nhóm mã.':' chữ.'))},
+ old=()=>{const a=document.createElement('textarea');a.value=v;a.readOnly=true;a.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,v.length);let r=false;try{r=document.execCommand('copy')}catch(e){}a.remove();r?ok():say('Không sao chép được. Hãy nhấn giữ vào kết quả để chọn và sao chép.')};
+ navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(v).then(ok,old):old()};
 $('#bSw').onclick=()=>{const w=$('#wS'),on=w.hidden;w.hidden=!on;$('#gE').hidden=on;$('#bSw').classList.toggle('on',on);$('#bSw').setAttribute('aria-pressed',on);if(on)doEnc()};$('#bE').onclick=doEnc;$('#bD').onclick=doDec;$('#cE').onclick=()=>cp('#eout');$('#cD').onclick=()=>cp('#dout');
 // Đọc số bằng giọng nói: người dùng đọc liên tục theo nhịp của mình; đủ 5 số thì tự thu nhóm đó, hiển thị rồi nhận tiếp 5 số sau
 const DWD={'không':0,'linh':0,'lẻ':0,'một':1,'mốt':1,'hai':2,'ba':3,'bốn':4,'tư':4,'năm':5,'lăm':5,'sáu':6,'bảy':7,'tám':8,'chín':9};
@@ -595,4 +598,52 @@ $('#tmXy').onclick=()=>{R=[];sv();$('#tmXq').hidden=true;render();toast('Đã xo
 render();document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 })()</script>
 <script>(function(){const N={rP:"Vần",rW:"Từ",rG:"Ghép",rD:"Số",rL:"Chữ",rS:"Ký tự"};function u(){const a=Object.keys(N).filter(k=>document.getElementById(k).checked);document.getElementById("rsum").textContent=a.length===6?"Tất cả":a.length?a.map(k=>N[k]).join(", "):"Chưa chọn"}Object.keys(N).forEach(k=>document.getElementById(k).addEventListener("change",u));u()})()</script>
+<script>(function(){
+const D=['không','một','hai','ba','bốn','năm','sáu','bảy','tám','chín'],btn=document.getElementById('bSp'),sy=window.speechSynthesis;
+let run=0,timer=0,cur=null,keep=null;
+function mark(el){if(cur)cur.style.outline='';cur=el;if(el){el.style.outline='2px solid currentColor';el.style.outlineOffset='2px'}}
+function stop(){run++;clearTimeout(timer);if(sy)sy.cancel();mark(null);btn.textContent='🔊 Đọc mã';btn.setAttribute('aria-pressed','false')}
+/* Mỗi nhóm 5 số: 2 số đầu, nghỉ ngắn, 3 số sau */
+const sel=document.getElementById('spV');
+/* Giọng ngoại tuyến đứng trước để làm mặc định */
+function viList(){return sy?sy.getVoices().filter(x=>/^vi([-_]|$)/i.test(x.lang)).sort((a,b)=>b.localService-a.localService):[]}
+function fill(){const old=sel.value,l=viList();sel.innerHTML='';
+ l.forEach(x=>sel.add(new Option(x.name+(x.localService?'':' (cần mạng)'),x.voiceURI)));
+ if(!l.length)sel.add(new Option('Giọng mặc định',''));
+ if(l.some(x=>x.voiceURI===old))sel.value=old}
+sel.onchange=()=>{stop();const x=viList().find(y=>y.voiceURI===sel.value);if(x&&!x.localService)say('Giọng này cần mạng: dãy mã được gửi đến máy chủ của hãng cung cấp giọng.')};
+fill();if(sy)sy.onvoiceschanged=fill;
+const gen=document.getElementById('spG');
+/* Trình duyệt không cho biết giới tính giọng nên nhận theo tên quen thuộc */
+function sex(x){const n=x?x.name:'';return /NamMinh|Microsoft An|male/i.test(n)?'m':/HoaiMy|Linh|female/i.test(n)?'f':''}
+/* Giọng không đúng giới tính thì chỉnh độ trầm, bổng để giả lập */
+function pitch(x){const g=sex(x);return gen.value==='m'?(g==='m'?1:0.65):(g==='m'?1.4:1)}
+gen.onchange=()=>{stop();const x=viList().find(y=>y.localService&&sex(y)===gen.value);if(x)sel.value=x.voiceURI};
+document.getElementById('spS').oninput=e=>{document.getElementById('spO').textContent=(+e.target.value).toFixed(2)+'×'};
+function sum(){document.getElementById('spSum').textContent=(document.getElementById('spG').value==='m'?'Nam':'Nữ')+', '+(+document.getElementById('spS').value).toFixed(2)+'×'}
+['spG','spS'].forEach(i=>document.getElementById(i).addEventListener('input',sum));sum();
+function parts(c){const o=[c.slice(0,2)];for(let i=2;i<c.length;i+=3)o.push(c.slice(i,i+3));return o}
+function start(){
+ if(!sy||!window.SpeechSynthesisUtterance){say('Trình duyệt này không hỗ trợ đọc thành tiếng.');return}
+ const q=[];
+ document.querySelectorAll('#eout .k').forEach(el=>{
+  const codes=el.textContent.match(/\d+/g);
+  if(!codes){q.push({el,t:'lỗi',p:900});return}
+  codes.forEach(c=>{const ps=parts(c);ps.forEach((x,i)=>q.push({el,t:[...x].map(n=>D[+n]).join(' '),p:i<ps.length-1?300:800}))})});
+ if(!q.length){say('Chưa có kết quả mã hoá để đọc.');return}
+ stop();const id=run,vs=sy.getVoices(),v=viList().find(x=>x.voiceURI===sel.value);
+ if(vs.length&&!v){say('Máy chưa có giọng tiếng Việt. Hãy cài giọng tiếng Việt trong cài đặt máy rồi mở lại trang.');return}
+ btn.textContent='⏹ Dừng đọc';btn.setAttribute('aria-pressed','true');
+ (function next(i){
+  if(id!==run)return;
+  const it=q[i];
+  if(!it||!it.el.isConnected||!document.getElementById('enc').classList.contains('on')){stop();return}
+  const r=+document.getElementById('spS').value,u=keep=new SpeechSynthesisUtterance(it.t);
+  u.lang='vi-VN';if(v)u.voice=v;u.rate=r;u.pitch=pitch(v);mark(it.el);
+  u.onend=()=>{if(id===run)timer=setTimeout(()=>next(i+1),it.p/r)};
+  u.onerror=()=>{if(id===run){stop();say('Không phát được âm thanh.')}};
+  sy.speak(u)})(0)}
+btn.onclick=()=>btn.getAttribute('aria-pressed')==='true'?stop():start();
+if(sy){sy.getVoices();addEventListener('pagehide',()=>sy.cancel())}
+})();</script>
 </body></html>
